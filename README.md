@@ -1,11 +1,11 @@
 # rag-eval-langsmith
 
-Aaj ka kaam: apne RAG agent ko evaluate karna (LangSmith style), naa ke naya build karna.
+Today's task: evaluate an existing RAG agent (LangSmith style), not build a new one.
 
-## Kya bana
+## What's here
 
-Ek hi file — `eval.py`:
-- Chhota knowledge-base search agent (baseline vs improved settings)
+One file — `eval.py`:
+- A small knowledge-base search agent (baseline vs improved settings)
 - 15 test cases
 - 3 metrics: correctness, groundedness, tool_selection
 - Before vs after comparison
@@ -13,14 +13,14 @@ Ek hi file — `eval.py`:
 Run: `python eval.py`
 
 ## Dataset (15 cases)
-- 8 answerable / multi-doc questions
+- 8 directly answerable / multi-document questions
 - 4 "no answer available" questions
 - 3 hallucination-prone edge cases
 
 ## Metrics
-- **correctness** — expected facts output mein hain ya nahi
-- **groundedness** — output retrieved context se match karta hai ya nahi
-- **tool_selection** — sahi tool use hua ya nahi
+- **correctness** — do the expected facts show up in the output?
+- **groundedness** — does the output actually match the retrieved context?
+- **tool_selection** — did it use the right tool (or correctly use none)?
 
 ## Results
 
@@ -30,20 +30,20 @@ Run: `python eval.py`
 | groundedness | 1.00 | 1.00 |
 | tool_selection | 0.53 | 0.80 |
 
-## Issues mile (before)
-1. Agent har sawal ka jawab de deta tha, chahe knowledge base mein info ho ya na ho (hallucination) — jaise "capital of France" pe bhi kb se random line utha ke jawab de diya.
-2. `top_k=1` ki wajah se multi-fact answers incomplete aa rahe the.
-3. Koi "I don't know" handling nahi thi.
+## Issues found (before)
+1. The agent answered every question, even when the knowledge base had nothing relevant — hallucinated on things like "capital of France" by pulling a random unrelated line and presenting it as the answer.
+2. `top_k=1` meant multi-fact answers came back incomplete.
+3. No "I don't know" handling at all.
 
-## Improvement
-- `top_k` 1 se 3 kiya
-- Relevance check add ki — agar match weak ho to "I don't have information" bole, guess na kare
+## Improvement made
+- Raised `top_k` from 1 to 3
+- Added a relevance check — if the best match is weak, it says "I don't have information" instead of guessing
 
 ## After improvement
-- correctness 0.43 → 0.77
-- tool_selection 0.53 → 0.80
-- 3 naye chhote misses aaye (kuch valid sawal bhi threshold se reject ho gaye) — threshold ko aur tune karna baaki hai
+- correctness: 0.43 → 0.77
+- tool_selection: 0.53 → 0.80
+- Introduced 3 new small misses (a few valid questions got rejected by the threshold too) — the threshold still needs tuning
 
 ## Files
-- `eval.py` — sab kuch isi mein
+- `eval.py` — everything in one file
 - `README.md`
